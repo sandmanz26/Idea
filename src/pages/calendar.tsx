@@ -39,7 +39,7 @@ export function CalendarPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Calendar" eyebrow="Every event and setup day, with collisions marked">
+      <PageHeader intro="calendar" title="Calendar" eyebrow="Every event and setup day, with collisions marked">
         <div className="flex items-center gap-1">
           <Button size="icon-sm" variant="outline" onClick={() => setOffset((o) => o - 1)} aria-label="Previous month">
             <ChevronLeft />

@@ -2,6 +2,7 @@ import { AlertOctagon, AlertTriangle, CheckCircle2, CircleDot, Info, type Lucide
 import type { Severity } from '@/data/types'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { FeatureIntro, IntroButton, type IntroId } from './feature-intro'
 
 export function Logo({ className, mark = false }: { className?: string; mark?: boolean }) {
   return (
@@ -82,15 +83,21 @@ export function VendorStatusBadge({ status, filled }: { status: 'confirmed' | 'u
   )
 }
 
-export function PageHeader({ title, eyebrow, children, className }: { title: React.ReactNode; eyebrow?: React.ReactNode; children?: React.ReactNode; className?: string }) {
+export function PageHeader({ title, eyebrow, children, className, intro }: { title: React.ReactNode; eyebrow?: React.ReactNode; children?: React.ReactNode; className?: string; intro?: IntroId }) {
   return (
-    <div className={cn('mb-6 flex flex-wrap items-end justify-between gap-3', className)}>
-      <div className="min-w-0">
-        {eyebrow && <div className="mb-1 text-[13px] text-muted-foreground">{eyebrow}</div>}
-        <h1 className="font-display text-[34px] leading-[1.05] md:text-[40px]">{title}</h1>
+    <>
+      <div className={cn('mb-6 flex flex-wrap items-end justify-between gap-3', className)}>
+        <div className="min-w-0">
+          {eyebrow && <div className="mb-1 text-[13px] text-muted-foreground">{eyebrow}</div>}
+          <h1 className="flex items-center gap-3 font-display text-[34px] leading-[1.05] md:text-[40px]">
+            {title}
+            {intro && <IntroButton id={intro} className="font-sans" />}
+          </h1>
+        </div>
+        {children && <div className="flex items-center gap-2">{children}</div>}
       </div>
-      {children && <div className="flex items-center gap-2">{children}</div>}
-    </div>
+      {intro && <FeatureIntro id={intro} />}
+    </>
   )
 }
 

@@ -5,6 +5,7 @@ import { useAppState, useMe } from '@/data/store'
 import { computeBlockers, areaStatus, type Blocker } from '@/data/blockers'
 import { daysToEvent, eventDate, getVenue, upcomingEvents, cashPosition } from '@/data/selectors'
 import { BlockerList } from '@/components/blocker-row'
+import { FeatureIntro, IntroButton } from '@/components/feature-intro'
 import { Empty, Monogram, SectionTitle, TriState } from '@/components/brand'
 import { d, daysUntil, fmtDateLong, hLabel, relTime, fmtWeekday, parseISODate } from '@/lib/date'
 import { idr } from '@/lib/format'
@@ -30,8 +31,11 @@ export function TodayPage() {
   return (
     <div className="space-y-8">
       <header>
-        <div className="mb-1 text-[13px] text-muted-foreground">
-          {greet}, {me.name.split(' ')[0]} · {fmtDateLong(d(0))}
+        <div className="mb-1 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+          <span>
+            {greet}, {me.name.split(' ')[0]} · {fmtDateLong(d(0))}
+          </span>
+          <IntroButton id="today" />
         </div>
         <h1 className="font-display text-[34px] leading-[1.05] text-balance md:text-[44px]">
           {todayCount === 0 ? (
@@ -44,6 +48,8 @@ export function TodayPage() {
           )}
         </h1>
       </header>
+
+      <FeatureIntro id="today" />
 
       <Digest blockers={all} />
 

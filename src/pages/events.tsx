@@ -25,7 +25,7 @@ export function EventsPage() {
 
   return (
     <div>
-      <PageHeader title="Events" eyebrow={`${upcoming.length} upcoming`}>
+      <PageHeader intro="events" title="Events" eyebrow={`${upcoming.length} upcoming`}>
         <Button asChild>
           <Link to="/events/new">
             <Plus /> New event

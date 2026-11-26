@@ -44,7 +44,7 @@ export function PublicClientPage() {
   const co = confirm ? s.changeOrders.find((c) => c.id === confirm.id) : undefined
 
   return (
-    <PublicFrame org={s.org.shortName} lang={lang} setLang={setLang}>
+    <PublicFrame org={s.org.shortName} lang={lang} setLang={setLang} intro="client-page">
       <section className="py-6 text-center">
         <div className="mb-3 text-[11px] tracking-[0.2em] text-muted-foreground uppercase">The wedding of</div>
         <h1 className="font-display text-[52px] leading-[0.95] text-balance">{e.couple}</h1>

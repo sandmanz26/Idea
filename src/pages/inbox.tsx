@@ -32,7 +32,7 @@ export function InboxPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Inbox" eyebrow="Forward a message or photo — we propose the update, you confirm.">
+      <PageHeader intro="inbox" title="Inbox" eyebrow="Forward a message or photo — we propose the update, you confirm.">
         <div className="text-right">
           <div className="font-display text-3xl leading-none tabular">{pct(rate)}</div>
           <div className="text-[11px] text-muted-foreground">suggestions accepted</div>

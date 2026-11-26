@@ -24,7 +24,7 @@ export function VendorsPage() {
 
   return (
     <div>
-      <PageHeader title="Vendors" eyebrow={`${s.vendors.length} vendors · ${s.vendors.filter((v) => v.isBackup).length} in backup pool`} />
+      <PageHeader intro="vendors" title="Vendors" eyebrow={`${s.vendors.length} vendors · ${s.vendors.filter((v) => v.isBackup).length} in backup pool`} />
       <div className="relative mb-3">
         <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search vendors" className="pl-9" />

@@ -38,7 +38,7 @@ export function MoneyPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Money" eyebrow="Track only · ReadyDay never holds or moves funds" />
+      <PageHeader intro="money" title="Money" eyebrow="Track only · ReadyDay never holds or moves funds" />
 
       <div className="grid gap-2 sm:grid-cols-3">
         <div className="rounded-xl border bg-card p-4">

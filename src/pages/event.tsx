@@ -25,6 +25,7 @@ import { areaStatus, blockersForEvent, type Area } from '@/data/blockers'
 import { CATEGORY_LABEL, cardFilled, daysToEvent, eventDate, eventMoney, eventVendors, getUser, getVenue } from '@/data/selectors'
 import { READINESS_FIELDS } from '@/data/types'
 import { BlockerList } from '@/components/blocker-row'
+import { FeatureIntro, IntroButton } from '@/components/feature-intro'
 import { Empty, Monogram, TriState, VendorStatusBadge } from '@/components/brand'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -90,6 +91,7 @@ export function EventPage() {
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
             <span className="font-mono text-[11px]">{e.code}</span>·<span>{e.tradition}</span>·<span>{e.packageName}</span>
+            <IntroButton id="event" className="ml-1 h-7" />
           </div>
           <h1 className="font-display text-[36px] leading-none md:text-[44px]">{e.couple}</h1>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
@@ -108,6 +110,8 @@ export function EventPage() {
           <div className="mt-1 text-xs text-muted-foreground">{days > 0 ? `${days} days to go` : days === 0 ? 'Today' : 'Delivered'}</div>
         </div>
       </header>
+
+      <FeatureIntro id="event" />
 
       <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {(['vendors', 'money', 'scope', 'timeline'] as Area[]).map((a) => (

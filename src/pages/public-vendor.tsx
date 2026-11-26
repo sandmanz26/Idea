@@ -6,6 +6,7 @@ import { useActions } from '@/data/actions'
 import { CATEGORY_LABEL, cardFilled, daysToEvent, eventDate, getEvent, getVendor, getVenue } from '@/data/selectors'
 import { READINESS_FIELDS, type Lang, type ReadinessCard } from '@/data/types'
 import { Logo } from '@/components/brand'
+import { FeatureIntro, IntroButton, type IntroId } from '@/components/feature-intro'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -28,15 +29,19 @@ export function LangToggle({ lang, setLang }: { lang: Lang; setLang: (l: Lang) =
   )
 }
 
-export function PublicFrame({ children, org, lang, setLang }: { children: React.ReactNode; org: string; lang: Lang; setLang: (l: Lang) => void }) {
+export function PublicFrame({ children, org, lang, setLang, intro }: { children: React.ReactNode; org: string; lang: Lang; setLang: (l: Lang) => void; intro?: IntroId }) {
   const t = makeT(lang)
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto flex max-w-md flex-col px-4 pt-4 pb-10">
         <header className="mb-6 flex items-center justify-between">
           <span className="text-sm font-medium tracking-tight">{org}</span>
-          <LangToggle lang={lang} setLang={setLang} />
+          <div className="flex items-center gap-2">
+            {intro && <IntroButton id={intro} lang={lang} />}
+            <LangToggle lang={lang} setLang={setLang} />
+          </div>
         </header>
+        {intro && <FeatureIntro id={intro} lang={lang} />}
         {children}
         <footer className="mt-12 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
           {t('poweredBy')} <Logo className="scale-75 opacity-70" />
@@ -75,7 +80,7 @@ export function PublicVendorPage() {
   const loc = locale(lang)
 
   return (
-    <PublicFrame org={s.org.shortName} lang={lang} setLang={setLang}>
+    <PublicFrame org={s.org.shortName} lang={lang} setLang={setLang} intro="vendor-link">
       <div className="mb-1 text-sm text-muted-foreground">
         {t('hi')} {v.contactName} · {CATEGORY_LABEL[v.category][lang]}
       </div>

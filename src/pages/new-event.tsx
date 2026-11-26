@@ -261,7 +261,7 @@ export function NewEventPage() {
       <Link to="/events" className="mb-5 inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-3.5" /> Events
       </Link>
-      <PageHeader title="New event" eyebrow="Aim: first event in under 5 minutes">
+      <PageHeader intro="new-event" title="New event" eyebrow="Aim: first event in under 5 minutes">
         <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs tabular', elapsed > 300 ? 'text-important' : 'text-muted-foreground')}>
           <Timer className="size-3.5" /> {fmtElapsed(elapsed)}
         </span>

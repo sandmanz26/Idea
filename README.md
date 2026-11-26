@@ -30,6 +30,8 @@ npm run dev
 | **Vendor link** (no login, ID/EN) — event details, readiness card (6 fields), consent, payment status, day-of ETA | `/v/:token` | F3 |
 | **Client page** (white-label, ID/EN) — milestones, change-order approvals, payment schedule; no internal flags | `/c/:token` | F6 |
 
+Every feature shows a one-time callout the first time you open it: what the feature is and how to use it in three steps (Bahasa Indonesia or English). Dismiss with “Mengerti / Got it”; bring it back with the “Panduan / Guide” button next to the page title, or show all again from Settings → Demo.
+
 Try: switch role with the avatar (Owner ↔ Project lead) to see permissions change; open a vendor link from an
 event's Vendors tab, fill the card, and watch the blocker disappear in the operator view (tabs stay in sync).
 
@@ -40,6 +42,7 @@ event's Vendors tab, fill the card, and watch the blocker disappear in the opera
 - `src/data/blockers.ts` — rule engine; blockers are derived, never stored
 - `src/data/selectors.ts` — money, cash position, helpers
 - `src/data/actions.ts` — all mutations (+ a tiny rule-based stand-in for the AI classifier)
+- `src/components/feature-intro.tsx` — first-visit feature callouts (content + dismiss state)
 - `src/components/ui/*` — shadcn/ui components (Radix), restyled
 - `src/index.css` — brand tokens (paper + ink, sage accent, reserved status colours, light & dark)
 

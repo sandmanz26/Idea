@@ -1,5 +1,6 @@
 import * as React from 'react'
-import { Check, Download, Minus, RotateCcw, ShieldCheck } from 'lucide-react'
+import { Check, Download, HelpCircle, Minus, RotateCcw, ShieldCheck } from 'lucide-react'
+import { resetIntros } from '@/components/feature-intro'
 import { toast } from 'sonner'
 import { useAppState, useMe, useStore } from '@/data/store'
 import { useActions } from '@/data/actions'
@@ -50,7 +51,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-10">
-      <PageHeader title="Settings" eyebrow={s.org.name} />
+      <PageHeader intro="settings" title="Settings" eyebrow={s.org.name} />
 
       <Group title="Team & roles" desc="Vendors, crew and clients never need an account — they use links.">
         <div className="divide-y rounded-xl border bg-card">
@@ -183,6 +184,15 @@ export function SettingsPage() {
 
       <Group title="Appearance">
         <div className="divide-y rounded-xl border bg-card">
+          <Line label="Guide language" hint="Language of the feature tips">
+            <div className="flex rounded-full border p-0.5 text-xs">
+              {(['id', 'en'] as const).map((l) => (
+                <button key={l} onClick={() => a.setSettings({ lang: l })} className={cn('h-7 rounded-full px-3 uppercase', s.settings.lang === l && 'bg-foreground text-background')}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </Line>
           <Line label="Theme" hint="Dark mode helps in dim venues">
             <div className="flex rounded-full border p-0.5 text-xs">
               {(['light', 'dark', 'system'] as const).map((t) => (
@@ -206,6 +216,16 @@ export function SettingsPage() {
             }}
           >
             <RotateCcw /> Reset demo data
+          </Button>
+          <Button
+            variant="ghost"
+            className="ml-2"
+            onClick={() => {
+              resetIntros()
+              toast.success(s.settings.lang === 'id' ? 'Panduan fitur akan muncul lagi' : 'Feature tips will show again')
+            }}
+          >
+            <HelpCircle /> {s.settings.lang === 'id' ? 'Tampilkan semua panduan lagi' : 'Show all tips again'}
           </Button>
         </div>
       </Group>
