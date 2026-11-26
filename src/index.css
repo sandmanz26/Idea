@@ -1,0 +1,155 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ReadyDay brand — minimalist.
+ * Paper + ink, one quiet sage accent, and three reserved status hues
+ * (critical / important / info) that always ship with an icon and a label.
+ */
+:root {
+  --radius: 0.75rem;
+
+  --background: oklch(0.985 0.003 95);
+  --foreground: oklch(0.21 0.006 75);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.21 0.006 75);
+  --primary-foreground: oklch(0.985 0.003 95);
+  --secondary: oklch(0.955 0.004 95);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.955 0.004 95);
+  --muted-foreground: oklch(0.5 0.008 75);
+  --accent: oklch(0.945 0.006 95);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.55 0.16 32);
+  --border: oklch(0.915 0.005 90);
+  --input: oklch(0.9 0.005 90);
+  --ring: oklch(0.6 0.01 75);
+
+  /* brand + status */
+  --brand: oklch(0.5 0.055 155);
+  --brand-soft: oklch(0.955 0.02 155);
+  --critical: oklch(0.53 0.16 32);
+  --critical-soft: oklch(0.96 0.025 32);
+  --important: oklch(0.6 0.12 70);
+  --important-soft: oklch(0.965 0.035 85);
+  --info: oklch(0.5 0.03 250);
+  --info-soft: oklch(0.96 0.008 250);
+  --ok: oklch(0.5 0.08 155);
+  --ok-soft: oklch(0.96 0.025 155);
+
+  --sidebar: oklch(0.975 0.004 95);
+}
+
+.dark {
+  --background: oklch(0.17 0.004 75);
+  --foreground: oklch(0.95 0.004 95);
+  --card: oklch(0.205 0.005 75);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.22 0.005 75);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.95 0.004 95);
+  --primary-foreground: oklch(0.19 0.005 75);
+  --secondary: oklch(0.25 0.005 75);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.25 0.005 75);
+  --muted-foreground: oklch(0.68 0.008 85);
+  --accent: oklch(0.27 0.005 75);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.68 0.15 32);
+  --border: oklch(0.29 0.005 75);
+  --input: oklch(0.32 0.005 75);
+  --ring: oklch(0.55 0.01 75);
+
+  --brand: oklch(0.74 0.07 155);
+  --brand-soft: oklch(0.27 0.03 155);
+  --critical: oklch(0.72 0.14 32);
+  --critical-soft: oklch(0.28 0.05 32);
+  --important: oklch(0.8 0.12 80);
+  --important-soft: oklch(0.29 0.04 80);
+  --info: oklch(0.75 0.04 250);
+  --info-soft: oklch(0.27 0.02 250);
+  --ok: oklch(0.76 0.09 155);
+  --ok-soft: oklch(0.27 0.035 155);
+
+  --sidebar: oklch(0.185 0.004 75);
+}
+
+@theme inline {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-critical: var(--critical);
+  --color-critical-soft: var(--critical-soft);
+  --color-important: var(--important);
+  --color-important-soft: var(--important-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
