@@ -1,6 +1,8 @@
 import * as React from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  AlarmClock,
+  AlarmClockOff,
   ArrowDownLeft,
   ArrowUpRight,
   Calculator,
@@ -101,6 +103,27 @@ export function BlockerActions({ blocker, compact = false }: { blocker: Blocker;
               <CheckCheck />
               Resolve with proof
             </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {blocker.severity === 'critical' ? (
+              <DropdownMenuItem disabled>
+                <AlarmClockOff />
+                <span className="flex flex-col">
+                  Snooze
+                  <span className="text-[11px] text-muted-foreground">Critical items can't be snoozed</span>
+                </span>
+              </DropdownMenuItem>
+            ) : (
+              <>
+                <DropdownMenuItem onSelect={() => actions.snooze(blocker.key, 1, blocker.title)}>
+                  <AlarmClock />
+                  Snooze until tomorrow
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => actions.snooze(blocker.key, 3, blocker.title)}>
+                  <AlarmClock />
+                  Snooze 3 days
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

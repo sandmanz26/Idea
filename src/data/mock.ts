@@ -7,7 +7,7 @@ import { d, dt } from '@/lib/date'
  * All names, venues and vendors are invented.
  */
 
-export const STATE_VERSION = 4
+export const STATE_VERSION = 5
 
 const full = (o: Partial<ReadinessCard> = {}): ReadinessCard => ({
   arrivalWindow: '06:00 – 07:00',
@@ -690,6 +690,7 @@ export function createMockState(): AppState {
       costUsd: i % 9 === 0 ? 0.03 : 0.016,
     })),
     resolutions: {},
+    snoozed: {},
     settings: { digestTime: '07:30', criticalPush: true, theme: 'light', lang: 'id' },
   }
 }

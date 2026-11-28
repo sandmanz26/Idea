@@ -32,6 +32,8 @@ npm run dev
 
 Every feature shows a one-time callout the first time you open it: what the feature is and how to use it in three steps (Bahasa Indonesia or English). Dismiss with “Mengerti / Got it”; bring it back with the “Panduan / Guide” button next to the page title, or show all again from Settings → Demo.
 
+UX helpers: every change shows a toast with **Undo**; non-critical items can be **snoozed** (critical ones can't); the feed has **Today / This week / Later / Snoozed** tabs and a **Priority ↔ By event** view; **⌘K** (or `/`) opens search for events, vendors and actions; event pages open with a **Do this next** card and sticky tabs.
+
 Try: switch role with the avatar (Owner ↔ Project lead) to see permissions change; open a vendor link from an
 event's Vendors tab, fill the card, and watch the blocker disappear in the operator view (tabs stay in sync).
 

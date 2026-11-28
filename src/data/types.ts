@@ -276,5 +276,7 @@ export interface AppState {
   activity: Activity[]
   messages: MessageLog[]
   resolutions: Record<string, Resolution>
+  /** blocker key → ISO date it wakes up again */
+  snoozed: Record<string, ISODate>
   settings: { digestTime: string; criticalPush: boolean; theme: 'light' | 'dark' | 'system'; lang: Lang }
 }

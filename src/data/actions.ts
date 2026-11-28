@@ -15,10 +15,17 @@ function evLabel(s: AppState, ev: EventVendor) {
 }
 
 export function useActions() {
-  const { mutate, state } = useStore()
+  const { mutate, state, undo } = useStore()
 
   return React.useMemo(() => {
     const findEV = (s: AppState, id: string) => s.eventVendors.find((x) => x.id === id)!
+    /** Success toast with an Undo button — every change is reversible for a few seconds. */
+    const done = (title: string, o: { description?: string } = {}) : string | number =>
+      toast.success(title, {
+        ...o,
+        duration: 6000,
+        action: { label: 'Undo', onClick: () => undo() && toast('Undone', { duration: 2000 }) },
+      })
 
     return {
       nudge(eventVendorId: string) {
@@ -33,7 +40,7 @@ export function useActions() {
           },
           { eventId: ev.eventId, kind: 'vendor', text: `Sent reminder to ${name}` },
         )
-        toast.success(`Reminder sent to ${name}`, { description: 'WhatsApp template · they reply on their link, not in chat.' })
+        done(`Reminder sent to ${name}`, { description: 'WhatsApp template · they reply on their link, not in chat.' })
       },
 
       logCall(eventVendorId: string, outcome: 'confirmed' | 'no-answer', note: string) {
@@ -51,7 +58,7 @@ export function useActions() {
           },
           { eventId: ev.eventId, kind: 'vendor', text: outcome === 'confirmed' ? `Confirmed ${name} by phone${note ? ` — “${note}”` : ''}` : `Called ${name}, no answer` },
         )
-        toast(outcome === 'confirmed' ? `${name} confirmed` : 'Call logged', {
+        done(outcome === 'confirmed' ? `${name} confirmed` : 'Call logged', {
           description: outcome === 'confirmed' ? 'Ask them to fill the readiness card next.' : 'Consider lining up a backup.',
         })
       },
@@ -76,7 +83,7 @@ export function useActions() {
           },
           { eventId: ev.eventId, kind: 'vendor', text: `Replaced ${oldName} with backup ${newName}` },
         )
-        toast.success(`Invite sent to ${newName}`, { description: `${oldName} moved off this event.` })
+        done(`Invite sent to ${newName}`, { description: `${oldName} moved off this event.` })
       },
 
       recordIn(receivableId: string, proof = 'Transfer') {
@@ -91,7 +98,7 @@ export function useActions() {
           },
           { eventId: r.eventId, kind: 'money', text: `Received ${r.label} ${idr(r.amount, { compact: true })} from ${e.couple} (${proof})` },
         )
-        toast.success(`${idr(r.amount)} received`, { description: `${r.label} · ${e.couple}` })
+        done(`${idr(r.amount)} received`, { description: `${r.label} · ${e.couple}` })
       },
 
       payOut(obligationIds: string[], proof = 'Transfer') {
@@ -108,7 +115,7 @@ export function useActions() {
           },
           { eventId: list[0]?.eventId, kind: 'money', text: `Paid ${list.map((o) => o.payee).join(', ')} · ${idr(total, { compact: true })}` },
         )
-        toast.success(`Payment recorded · ${idr(total)}`, { description: 'Tracking only — no money was moved.' })
+        done(`Payment recorded · ${idr(total)}`, { description: 'Tracking only — no money was moved.' })
       },
 
       classify(requestId: string, cls: Classification, price?: number, title?: string) {
@@ -134,7 +141,7 @@ export function useActions() {
           },
           { eventId: q.eventId, kind: 'scope', text: `Classified request as ${cls === 'excluded' ? 'extra' : cls}${cls === 'excluded' && price ? ` · change order ${idr(price, { compact: true })} sent` : ''}` },
         )
-        toast.success(cls === 'excluded' && price ? 'Change order sent to client' : 'Request classified', {
+        done(cls === 'excluded' && price ? 'Change order sent to client' : 'Request classified', {
           description: cls === 'excluded' && price ? `${idr(price)} · they approve on their milestone page.` : undefined,
         })
       },
@@ -151,7 +158,7 @@ export function useActions() {
           },
           { eventId, kind: 'client', text: kind === 'change-order' ? 'Sent change-order reminder to client' : 'Sent payment reminder to client' },
         )
-        toast.success('Polite reminder sent to the client', { description: 'Pre-approved template · calm tone.' })
+        done('Polite reminder sent to the client', { description: 'Pre-approved template · calm tone.' })
       },
 
       addCost(changeOrderId: string, cost: number) {
@@ -162,7 +169,7 @@ export function useActions() {
           },
           { eventId: c.eventId, kind: 'scope', text: `Costed “${c.title}” at ${idr(cost, { compact: true })}` },
         )
-        toast.success('Cost added', { description: `Margin on this extra: ${idr(c.price - cost)}` })
+        done('Cost added', { description: `Margin on this extra: ${idr(c.price - cost)}` })
       },
 
       createChangeOrder(eventId: string, title: string, price: number, cost?: number) {
@@ -173,12 +180,12 @@ export function useActions() {
           },
           { eventId, kind: 'scope', text: `Sent change order “${title}” · ${idr(price, { compact: true })}` },
         )
-        toast.success('Change order sent', { description: 'Client approves on their page.' })
+        done('Change order sent', { description: 'Client approves on their page.' })
       },
 
       patchEvent(eventId: string, patch: Partial<WeddingEvent>, text: string) {
         mutate((s) => Object.assign(s.events.find((e) => e.id === eventId)!, patch), { eventId, kind: 'system', text })
-        toast.success(text)
+        done(text)
       },
 
       resolve(key: string, proof: string, eventId?: string, title?: string) {
@@ -189,7 +196,7 @@ export function useActions() {
           },
           { eventId, kind: 'system', text: `Resolved: ${title ?? 'blocker'} — “${proof}”` },
         )
-        toast.success('Marked resolved', { description: 'Proof saved to the event record.' })
+        done('Marked resolved', { description: 'Proof saved to the event record.' })
       },
 
       acceptCapture(item: CaptureItem, overrides?: Record<string, string>) {
@@ -256,7 +263,7 @@ export function useActions() {
           },
           { eventId: item.proposal.eventId, kind: 'system', text: `Accepted from inbox: ${item.proposal.summary}` },
         )
-        toast.success('Update applied', { description: item.proposal.summary })
+        done('Update applied', { description: item.proposal.summary })
       },
 
       rejectCapture(id: string, reportWrong = false) {
@@ -265,7 +272,7 @@ export function useActions() {
           it.status = 'rejected'
           it.reportedWrong = reportWrong
         })
-        toast(reportWrong ? 'Thanks — reported as wrong' : 'Dismissed', {
+        done(reportWrong ? 'Thanks — reported as wrong' : 'Dismissed', {
           description: reportWrong ? 'This example goes into the evaluation set.' : undefined,
         })
       },
@@ -320,6 +327,21 @@ export function useActions() {
           },
           { eventId: c.eventId, kind: 'client', text: `Client ${approve ? 'approved' : 'declined'} “${c.title}”`, actor: 'Client' },
         )
+      },
+
+      snooze(key: string, days: number, title?: string) {
+        mutate((s) => {
+          s.snoozed = { ...(s.snoozed ?? {}), [key]: d(days) }
+        })
+        done(days === 1 ? 'Snoozed until tomorrow' : `Snoozed for ${days} days`, { description: title })
+      },
+
+      unsnooze(key: string) {
+        mutate((s) => {
+          const next = { ...(s.snoozed ?? {}) }
+          delete next[key]
+          s.snoozed = next
+        })
       },
 
       setRole(userId: string) {

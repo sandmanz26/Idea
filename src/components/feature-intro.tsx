@@ -54,7 +54,7 @@ const INTROS: Record<IntroId, Intro> = {
       steps: [
         'Mulai dari “Needs you today”. Urutannya: Critical dulu, lalu yang tenggatnya paling dekat.',
         'Tekan tombol utama di tiap baris (mis. Send reminder, Log call). Tombol ⋯ berisi aksi lain dan “Resolve with proof”.',
-        'Item hilang sendiri begitu datanya beres. Pakai filter acara di atas untuk fokus ke satu pernikahan.',
+        'Item hilang sendiri begitu datanya beres — setiap aksi bisa di-Undo dari notifikasi. Item non-critical bisa di-Snooze lewat ⋯. Ganti tampilan “Priority / By event”, atau tekan ⌘K untuk mencari.',
       ],
     },
     en: {
@@ -63,7 +63,7 @@ const INTROS: Record<IntroId, Intro> = {
       steps: [
         'Start with “Needs you today”. Critical items come first, then the nearest due date.',
         'Tap the main button on each row (e.g. Send reminder, Log call). The ⋯ menu has other actions and “Resolve with proof”.',
-        'Items disappear on their own once the underlying fact is fixed. Use the event chips to focus on one wedding.',
+        'Items disappear on their own once the underlying fact is fixed — every action can be undone from the toast. Snooze non-critical items from ⋯. Switch “Priority / By event”, or press ⌘K to search.',
       ],
     },
   },

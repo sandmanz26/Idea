@@ -17,19 +17,19 @@ export function BlockerRow({ blocker, showEvent = true }: { blocker: Blocker; sh
   const sev = SEVERITY[blocker.severity]
 
   return (
-    <div className="group relative flex gap-3 px-4 py-4 sm:px-5">
+    <div className="group relative flex gap-3 px-4 py-4 animate-in fade-in-0 duration-300 sm:px-5">
       <span className={cn('absolute top-4 bottom-4 left-0 w-[3px] rounded-r-full', sev.dot, blocker.severity === 'info' && 'opacity-40')} aria-hidden />
       <SeverityIcon severity={blocker.severity} className="mt-0.5 hidden sm:inline-flex" />
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
           <span className={cn('font-medium', sev.text)}>{sev.label}</span>
-          {(showEvent || !e) && <span aria-hidden>·</span>}
+          {showEvent && <span aria-hidden>·</span>}
           {showEvent && e ? (
             <Link to={`/events/${e.id}`} className="inline-flex items-center gap-0.5 font-medium text-foreground hover:underline">
               {e.couple}
               <span className="font-normal text-muted-foreground"> · {hLabel(daysUntil(eventDate(e)))}</span>
             </Link>
-          ) : !e ? (
+          ) : !e && showEvent ? (
             <span className="font-medium text-foreground">Portfolio</span>
           ) : null}
           <span aria-hidden>·</span>

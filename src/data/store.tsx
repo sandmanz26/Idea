@@ -25,6 +25,8 @@ interface StoreValue {
   state: AppState
   mutate: (fn: Mutator, activity?: Omit<Activity, 'id' | 'at' | 'actor'> & { actor?: string }) => void
   reset: () => void
+  /** Reverts the most recent mutation. Returns false when there is nothing to undo. */
+  undo: () => boolean
 }
 
 const StoreContext = React.createContext<StoreValue | null>(null)
@@ -55,8 +57,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
+  const history = React.useRef<AppState[]>([])
+
   const mutate = React.useCallback<StoreValue['mutate']>((fn, activity) => {
     setState((prev) => {
+      if (history.current.at(-1) !== prev) history.current = [...history.current.slice(-19), prev]
       const draft = structuredClone(prev)
       fn(draft)
       if (activity) {
@@ -67,9 +72,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
-  const reset = React.useCallback(() => setState(createMockState()), [])
+  const reset = React.useCallback(() => {
+    history.current = []
+    setState(createMockState())
+  }, [])
 
-  const value = React.useMemo(() => ({ state, mutate, reset }), [state, mutate, reset])
+  const undo = React.useCallback(() => {
+    const prev = history.current.pop()
+    if (!prev) return false
+    setState(prev)
+    return true
+  }, [])
+
+  const value = React.useMemo(() => ({ state, mutate, reset, undo }), [state, mutate, reset, undo])
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
 

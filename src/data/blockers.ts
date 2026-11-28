@@ -383,8 +383,14 @@ export function computeBlockers(s: AppState, opts: { includeResolved?: boolean }
     }
   }
 
-  const filtered = opts.includeResolved ? out : out.filter((b) => !s.resolutions[b.key])
+  const filtered = opts.includeResolved ? out : out.filter((b) => !s.resolutions[b.key] && !((s.snoozed ?? {})[b.key] > today))
   return sortBlockers(filtered)
+}
+
+/** Blockers currently snoozed (hidden until their wake-up date). */
+export function snoozedBlockers(s: AppState) {
+  const today = d(0)
+  return computeBlockers(s, { includeResolved: true }).filter((b) => !s.resolutions[b.key] && (s.snoozed ?? {})[b.key] > today)
 }
 
 export function blockersForEvent(s: AppState, eventId: string) {

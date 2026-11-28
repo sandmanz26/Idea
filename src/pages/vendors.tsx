@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Phone, Search, MessageCircle } from 'lucide-react'
 import { useAppState } from '@/data/store'
 import { CATEGORY_LABEL, CATEGORY_ORDER, cardFilled, daysToEvent, eventDate, getVendor } from '@/data/selectors'
@@ -16,7 +16,9 @@ export function VendorsPage() {
   const s = useAppState()
   const [q, setQ] = React.useState('')
   const [cat, setCat] = React.useState<VendorCategory | 'all'>('all')
-  const [open, setOpen] = React.useState<string | null>(null)
+  const [params, setParams] = useSearchParams()
+  const open = params.get('v')
+  const setOpen = (id: string | null) => setParams(id ? { v: id } : {}, { replace: true })
   const list = s.vendors
     .filter((v) => (cat === 'all' || v.category === cat) && v.name.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || b.eventsTogether - a.eventsTogether)

@@ -24,7 +24,7 @@ import { useActions } from '@/data/actions'
 import { areaStatus, blockersForEvent, type Area } from '@/data/blockers'
 import { CATEGORY_LABEL, cardFilled, daysToEvent, eventDate, eventMoney, eventVendors, getUser, getVenue } from '@/data/selectors'
 import { READINESS_FIELDS } from '@/data/types'
-import { BlockerList } from '@/components/blocker-row'
+import { BlockerList, BlockerRow } from '@/components/blocker-row'
 import { FeatureIntro, IntroButton } from '@/components/feature-intro'
 import { Empty, Monogram, TriState, VendorStatusBadge } from '@/components/brand'
 import { Button } from '@/components/ui/button'
@@ -64,6 +64,7 @@ export function EventPage() {
   const me = useMe()
   const e = s.events.find((x) => x.id === id)
   const [tab, setTab] = React.useState('blockers')
+  const tabsRef = React.useRef<HTMLDivElement>(null)
   if (!e) return <Empty title="Event not found" />
   if (me.role === 'lead' && e.leadId !== me.id)
     return (
@@ -79,6 +80,10 @@ export function EventPage() {
   const blockers = blockersForEvent(s, e.id)
   const days = daysToEvent(e)
   const area = (a: Area) => areaStatus(blockers, a)
+  const openTab = (t: string) => {
+    setTab(t)
+    requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
 
   return (
     <div>
@@ -113,13 +118,39 @@ export function EventPage() {
 
       <FeatureIntro id="event" />
 
+      {blockers[0] && (
+        <section className="mb-4 overflow-hidden rounded-2xl border border-foreground/15 bg-card shadow-[0_1px_0_0_var(--border)]">
+          <div className="flex items-center justify-between border-b bg-muted/40 px-4 py-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase sm:px-5">
+            <span>Do this next</span>
+            {blockers.length > 1 && (
+              <button onClick={() => openTab('blockers')} className="normal-case tracking-normal hover:text-foreground">
+                +{blockers.length - 1} more →
+              </button>
+            )}
+          </div>
+          <BlockerRow blocker={blockers[0]} showEvent={false} />
+        </section>
+      )}
+
       <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {(['vendors', 'money', 'scope', 'timeline'] as Area[]).map((a) => (
-          <button key={a} onClick={() => setTab(a)} className="flex flex-col items-start gap-2 rounded-xl border bg-card p-3 text-left transition-colors hover:bg-accent/50">
-            <span className="text-[12px] text-muted-foreground capitalize">{a}</span>
-            <TriState value={area(a)} />
-          </button>
-        ))}
+        {(['vendors', 'money', 'scope', 'timeline'] as Area[]).map((a) => {
+          const list = blockers.filter((b) => b.area === a)
+          const top = list[0]
+          return (
+            <button
+              key={a}
+              onClick={() => openTab(a)}
+              className={cn('flex flex-col items-start gap-2 rounded-xl border bg-card p-3 text-left transition-colors hover:bg-accent/50', tab === a && 'border-foreground/40')}
+            >
+              <span className="flex w-full items-center justify-between text-[12px] text-muted-foreground capitalize">
+                {a}
+                {list.length > 0 && <span className="normal-case tabular">{list.length} open</span>}
+              </span>
+              <TriState value={area(a)} />
+              <span className="line-clamp-2 text-[12px] leading-snug text-muted-foreground">{top ? top.title : 'Nothing open'}</span>
+            </button>
+          )
+        })}
       </div>
 
       <div className="mb-8 flex flex-wrap gap-2">
@@ -134,6 +165,7 @@ export function EventPage() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
+        <div ref={tabsRef} className="sticky top-14 z-20 -mx-4 scroll-mt-14 bg-background/92 px-4 backdrop-blur md:top-0 md:mx-0 md:scroll-mt-0 md:px-0">
         <TabsList>
           <TabsTrigger value="blockers">
             Blockers <span className="text-xs tabular opacity-60">{blockers.length}</span>
@@ -149,6 +181,7 @@ export function EventPage() {
             <Boxes /> Stock <Badge variant="outline">V2</Badge>
           </TabsTrigger>
         </TabsList>
+        </div>
 
         <TabsContent value="blockers">
           {blockers.length ? <BlockerList items={blockers} showEvent={false} /> : <Empty title="No open items" body="Every vendor, payment and change for this event is covered." />}

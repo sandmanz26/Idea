@@ -1,32 +1,65 @@
 import * as React from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Sparkles, History, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, Sparkles, History, CheckCircle2, AlarmClock, ChevronDown, Layers, ListOrdered, PartyPopper, Wallet } from 'lucide-react'
 import { useAppState, useMe } from '@/data/store'
-import { computeBlockers, areaStatus, type Blocker } from '@/data/blockers'
+import { computeBlockers, snoozedBlockers, areaStatus, type Blocker } from '@/data/blockers'
+import { useActions } from '@/data/actions'
+import { Button } from '@/components/ui/button'
 import { daysToEvent, eventDate, getVenue, upcomingEvents, cashPosition } from '@/data/selectors'
-import { BlockerList } from '@/components/blocker-row'
+import { BlockerList, BlockerRow } from '@/components/blocker-row'
 import { FeatureIntro, IntroButton } from '@/components/feature-intro'
 import { Empty, Monogram, SectionTitle, TriState } from '@/components/brand'
-import { d, daysUntil, fmtDateLong, hLabel, relTime, fmtWeekday, parseISODate } from '@/lib/date'
+import { d, daysUntil, fmtDateLong, hLabel, relTime, relDay, fmtWeekday, parseISODate, toISODate } from '@/lib/date'
 import { idr } from '@/lib/format'
 import { cn } from '@/lib/utils'
+
+type Tab = 'today' | 'week' | 'later' | 'snoozed'
+type View = 'priority' | 'event'
+
+function usePref<T extends string>(key: string, initial: T) {
+  const [v, setV] = React.useState<T>(() => {
+    try {
+      return (localStorage.getItem(key) as T) || initial
+    } catch {
+      return initial
+    }
+  })
+  const set = (next: T) => {
+    setV(next)
+    try {
+      localStorage.setItem(key, next)
+    } catch {
+      /* ignore */
+    }
+  }
+  return [v, set] as const
+}
 
 export function TodayPage() {
   const s = useAppState()
   const me = useMe()
   const all = React.useMemo(() => computeBlockers(s), [s])
-  const [filter, setFilter] = React.useState<string>('all')
+  const snoozed = React.useMemo(() => snoozedBlockers(s), [s])
+  const [tab, setTab] = React.useState<Tab>('today')
+  const [view, setView] = usePref<View>('readyday.feed.view', 'priority')
+  const [eventFilter, setEventFilter] = React.useState<string>('all')
 
-  const filtered = all.filter((b) => (filter === 'all' ? true : filter === 'critical' ? b.severity === 'critical' : b.eventId === filter))
-  const todayList = filtered.filter((b) => b.severity === 'critical' || daysUntil(b.due) <= 0)
-  const weekList = filtered.filter((b) => !todayList.includes(b) && daysUntil(b.due) <= 7)
-  const later = filtered.filter((b) => !todayList.includes(b) && !weekList.includes(b))
+  const isToday = (b: Blocker) => b.severity === 'critical' || daysUntil(b.due) <= 0
+  const lists: Record<Tab, Blocker[]> = {
+    today: all.filter(isToday),
+    week: all.filter((b) => !isToday(b) && daysUntil(b.due) <= 7),
+    later: all.filter((b) => !isToday(b) && daysUntil(b.due) > 7),
+    snoozed,
+  }
+  const current = lists[tab].filter((b) => eventFilter === 'all' || b.eventId === eventFilter)
 
   const events = upcomingEvents(s)
-  const nextSat = events.find((e) => daysToEvent(e) <= 7)
+  const nextBig = events.find((e) => daysToEvent(e) <= 7)
   const hour = new Date().getHours()
   const greet = hour < 11 ? 'Good morning' : hour < 15 ? 'Good afternoon' : 'Good evening'
-  const todayCount = all.filter((b) => b.severity === 'critical' || daysUntil(b.due) <= 0).length
+  const todayCount = lists.today.length
+  const doneToday = s.activity.filter((a) => a.actor === me.name && toISODate(new Date(a.at)) === d(0)).length
+  const crit = lists.today.filter((b) => b.severity === 'critical').length
 
   return (
     <div className="space-y-8">
@@ -43,10 +76,11 @@ export function TodayPage() {
           ) : (
             <>
               <span className="tabular">{todayCount}</span> thing{todayCount > 1 ? 's' : ''} need{todayCount === 1 ? 's' : ''} you today
-              {nextSat && <span className="text-muted-foreground"> before {new Intl.DateTimeFormat('en-GB', { weekday: 'long' }).format(parseISODate(eventDate(nextSat)))}</span>}
+              {nextBig && <span className="text-muted-foreground"> before {new Intl.DateTimeFormat('en-GB', { weekday: 'long' }).format(parseISODate(eventDate(nextBig)))}</span>}
             </>
           )}
         </h1>
+        <TodayProgress done={doneToday} left={todayCount} critical={crit} />
       </header>
 
       <FeatureIntro id="today" />
@@ -55,25 +89,84 @@ export function TodayPage() {
 
       <WeekStrip />
 
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <Chip active={filter === 'all'} onClick={() => setFilter('all')}>
-          All <span className="tabular opacity-60">{all.length}</span>
-        </Chip>
-        <Chip active={filter === 'critical'} onClick={() => setFilter('critical')}>
-          Critical only <span className="tabular opacity-60">{all.filter((b) => b.severity === 'critical').length}</span>
-        </Chip>
-        {events
-          .filter((e) => all.some((b) => b.eventId === e.id))
-          .map((e) => (
-            <Chip key={e.id} active={filter === e.id} onClick={() => setFilter(e.id)}>
-              {e.couple} <span className="opacity-60">{hLabel(daysToEvent(e))}</span>
-            </Chip>
-          ))}
-      </div>
+      <section aria-label="Open items">
+        {/* sticky control bar: what to look at, and how */}
+        <div className="sticky top-14 z-20 -mx-4 mb-3 border-b bg-background/90 px-4 pt-2 pb-3 backdrop-blur md:top-0 md:mx-0 md:border-b-0 md:px-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div role="tablist" className="no-scrollbar flex gap-1 overflow-x-auto rounded-full border bg-card p-1">
+              {(
+                [
+                  ['today', 'Today'],
+                  ['week', 'This week'],
+                  ['later', 'Later'],
+                  ['snoozed', 'Snoozed'],
+                ] as [Tab, string][]
+              ).map(([k, label]) =>
+                k === 'snoozed' && !lists.snoozed.length ? null : (
+                  <button
+                    key={k}
+                    role="tab"
+                    aria-selected={tab === k}
+                    onClick={() => setTab(k)}
+                    className={cn('inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] transition-colors', tab === k ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}
+                  >
+                    {k === 'snoozed' && <AlarmClock className="size-3.5" />}
+                    {label}
+                    <span className={cn('tabular text-[11px]', tab === k ? 'opacity-70' : 'opacity-60')}>{lists[k].length}</span>
+                  </button>
+                ),
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <select
+                value={eventFilter}
+                onChange={(e) => setEventFilter(e.target.value)}
+                aria-label="Filter by event"
+                className="h-9 max-w-[160px] rounded-full border bg-card px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+              >
+                <option value="all">All events</option>
+                {events
+                  .filter((e) => all.some((b) => b.eventId === e.id))
+                  .map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.couple} · {hLabel(daysToEvent(e))}
+                    </option>
+                  ))}
+              </select>
+              <div className="flex rounded-full border bg-card p-0.5" role="group" aria-label="Group by">
+                <button
+                  onClick={() => setView('priority')}
+                  aria-pressed={view === 'priority'}
+                  title="Sort by priority"
+                  className={cn('inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12px]', view === 'priority' ? 'bg-foreground text-background' : 'text-muted-foreground')}
+                >
+                  <ListOrdered className="size-3.5" />
+                  <span className="hidden sm:inline">Priority</span>
+                </button>
+                <button
+                  onClick={() => setView('event')}
+                  aria-pressed={view === 'event'}
+                  title="Group by event"
+                  className={cn('inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12px]', view === 'event' ? 'bg-foreground text-background' : 'text-muted-foreground')}
+                >
+                  <Layers className="size-3.5" />
+                  <span className="hidden sm:inline">By event</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
 
-      <Section title="Needs you today" items={todayList} empty="You're clear for today." />
-      <Section title="This week" items={weekList} empty="Nothing else due in the next 7 days." />
-      {later.length > 0 && <Section title="Later" items={later} />}
+        {tab === 'snoozed' ? (
+          <SnoozedList items={current} />
+        ) : current.length === 0 ? (
+          <AllClear tab={tab} onNext={tab === 'today' && lists.week.length ? () => setTab('week') : undefined} />
+        ) : view === 'event' ? (
+          <GroupedByEvent items={current} />
+        ) : (
+          <ByPriority items={current} />
+        )}
+      </section>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
         <Changes />
@@ -83,23 +176,139 @@ export function TodayPage() {
   )
 }
 
-function Section({ title, items, empty }: { title: string; items: Blocker[]; empty?: string }) {
+function TodayProgress({ done, left, critical }: { done: number; left: number; critical: number }) {
+  const total = done + left
+  const pctDone = total ? (done / total) * 100 : 100
   return (
-    <section>
-      <SectionTitle count={items.length}>{title}</SectionTitle>
-      {items.length ? <BlockerList items={items} /> : <Empty title={empty ?? 'All clear'} />}
-    </section>
+    <div className="mt-4 flex items-center gap-3">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={Math.round(pctDone)} aria-valuemin={0} aria-valuemax={100} aria-label="Today's progress">
+        <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${pctDone}%` }} />
+      </div>
+      <div className="shrink-0 text-[12px] text-muted-foreground tabular">
+        <span className="text-foreground">{done}</span> done · {left} left
+        {critical > 0 && <span className="text-critical"> · {critical} critical</span>}
+      </div>
+    </div>
   )
 }
 
-function Chip({ active, children, onClick }: { active?: boolean; children: React.ReactNode; onClick: () => void }) {
+/** Priority view: critical & important first; info collapsed so the list stays short. */
+function ByPriority({ items }: { items: Blocker[] }) {
+  const [showInfo, setShowInfo] = React.useState(false)
+  const main = items.filter((b) => b.severity !== 'info')
+  const info = items.filter((b) => b.severity === 'info')
   return (
-    <button
-      onClick={onClick}
-      className={cn('inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition-colors', active ? 'border-foreground bg-foreground text-background' : 'bg-card hover:bg-accent')}
-    >
-      {children}
-    </button>
+    <div className="space-y-3">
+      {main.length > 0 && <BlockerList items={main} />}
+      {info.length > 0 &&
+        (showInfo || main.length === 0 ? (
+          <BlockerList items={info} />
+        ) : (
+          <button onClick={() => setShowInfo(true)} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed py-3 text-[13px] text-muted-foreground hover:text-foreground">
+            <ChevronDown className="size-4" /> Show {info.length} info item{info.length > 1 ? 's' : ''}
+          </button>
+        ))}
+    </div>
+  )
+}
+
+/** Event view: one card per wedding, nearest first. Portfolio items (cash) on top. */
+function GroupedByEvent({ items }: { items: Blocker[] }) {
+  const s = useAppState()
+  const groups = new Map<string, Blocker[]>()
+  for (const b of items) groups.set(b.eventId ?? '_portfolio', [...(groups.get(b.eventId ?? '_portfolio') ?? []), b])
+  const ordered = [...groups.entries()].sort(([a], [b]) => {
+    if (a === '_portfolio') return -1
+    if (b === '_portfolio') return 1
+    return daysToEvent(s.events.find((e) => e.id === a)!) - daysToEvent(s.events.find((e) => e.id === b)!)
+  })
+  return (
+    <div className="space-y-4">
+      {ordered.map(([id, list]) => (
+        <EventGroup key={id} id={id} items={list} />
+      ))}
+    </div>
+  )
+}
+
+function EventGroup({ id, items }: { id: string; items: Blocker[] }) {
+  const s = useAppState()
+  const e = s.events.find((x) => x.id === id)
+  const [open, setOpen] = React.useState(true)
+  const crit = items.filter((b) => b.severity === 'critical').length
+  return (
+    <div className="overflow-hidden rounded-xl border bg-card">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 border-b bg-muted/30 px-4 py-3 text-left hover:bg-muted/60">
+        {e ? <Monogram couple={e.couple} className="size-8 text-[13px]" /> : <span className="flex size-8 items-center justify-center rounded-full border bg-card"><Wallet className="size-4 text-muted-foreground" /></span>}
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-medium">{e ? e.couple : 'Across all events'}</div>
+          <div className="text-[12px] text-muted-foreground">
+            {e ? `${fmtWeekday(eventDate(e))} · ${getVenue(s, e.venueId)?.name}` : 'Cash and portfolio'}
+          </div>
+        </div>
+        {e && <span className="font-display text-xl leading-none tabular">{hLabel(daysToEvent(e))}</span>}
+        <span className={cn('rounded-full px-2 py-0.5 text-[11px] tabular', crit ? 'bg-critical-soft text-critical' : 'bg-secondary text-muted-foreground')}>{items.length}</span>
+        <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', !open && '-rotate-90')} />
+      </button>
+      {open && (
+        <div className="divide-y">
+          {items.map((b) => (
+            <BlockerRow key={b.key} blocker={b} showEvent={false} />
+          ))}
+          {e && (
+            <Link to={`/events/${e.id}`} className="flex items-center justify-center gap-1 py-2.5 text-[12px] text-muted-foreground hover:text-foreground">
+              Open {e.couple} <ArrowRight className="size-3" />
+            </Link>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function AllClear({ tab, onNext }: { tab: Tab; onNext?: () => void }) {
+  const copy = {
+    today: ['You’re clear for today', 'Every vendor, payment and change that needed you today is handled.'],
+    week: ['Nothing else this week', 'Nothing more is due in the next 7 days.'],
+    later: ['Nothing further out', 'No items beyond this week yet.'],
+    snoozed: ['Nothing snoozed', ''],
+  }[tab]
+  return (
+    <Empty icon={PartyPopper} title={copy[0]} body={copy[1]}>
+      {onNext && (
+        <Button size="sm" variant="outline" onClick={onNext} className="mt-2">
+          Get ahead on this week <ArrowRight />
+        </Button>
+      )}
+    </Empty>
+  )
+}
+
+function SnoozedList({ items }: { items: Blocker[] }) {
+  const s = useAppState()
+  const { unsnooze } = useActions()
+  if (!items.length) return <Empty icon={AlarmClock} title="Nothing snoozed" />
+  return (
+    <div className="divide-y rounded-xl border bg-card">
+      {items.map((b) => {
+        const e = b.eventId ? s.events.find((x) => x.id === b.eventId) : undefined
+        const until = s.snoozed?.[b.key]
+        return (
+          <div key={b.key} className="flex items-center gap-3 px-4 py-3">
+            <AlarmClock className="size-4 shrink-0 text-muted-foreground" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm">{b.title}</div>
+              <div className="text-xs text-muted-foreground">
+                {e ? `${e.couple} · ` : ''}back {until ? relDay(until) : 'soon'}
+              </div>
+            </div>
+            <Button size="sm" variant="ghost" onClick={() => unsnooze(b.key)}>
+              Wake now
+            </Button>
+          </div>
+        )
+      })}
+    </div>
   )
 }
 

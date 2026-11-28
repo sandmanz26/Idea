@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { CalendarDays, CircleDot, Inbox, LayoutList, Menu, Plus, Settings, Store, Wallet, ChevronsUpDown } from 'lucide-react'
+import { CalendarDays, CircleDot, Inbox, LayoutList, Menu, Plus, Settings, Store, Wallet, ChevronsUpDown, Search } from 'lucide-react'
+import { CommandMenuProvider, useCommandMenu } from './command-menu'
 import { useAppState, useMe } from '@/data/store'
 import { useActions } from '@/data/actions'
 import { computeBlockers } from '@/data/blockers'
@@ -65,6 +66,26 @@ function RoleSwitcher({ compact = false }: { compact?: boolean }) {
 }
 
 export function AppShell() {
+  return (
+    <CommandMenuProvider>
+      <Shell />
+    </CommandMenuProvider>
+  )
+}
+
+function SearchButton() {
+  const { open } = useCommandMenu()
+  return (
+    <button onClick={open} className="mb-3 flex h-10 w-full items-center gap-2 rounded-lg border bg-card px-3 text-sm text-muted-foreground transition-colors hover:text-foreground">
+      <Search className="size-4" />
+      <span className="flex-1 text-left">Search</span>
+      <kbd className="rounded border px-1.5 font-mono text-[10px]">⌘K</kbd>
+    </button>
+  )
+}
+
+function Shell() {
+  const { open: openSearch } = useCommandMenu()
   const nav = useNav()
   const s = useAppState()
   const [more, setMore] = React.useState(false)
@@ -83,11 +104,12 @@ export function AppShell() {
         <div className="flex items-center justify-between px-2 pb-6">
           <Logo />
         </div>
-        <Button asChild className="mb-4 justify-start" size="default">
+        <Button asChild className="mb-3 justify-start" size="default">
           <Link to="/events/new">
             <Plus /> New event
           </Link>
         </Button>
+        <SearchButton />
         <nav className="flex flex-col gap-0.5">
           {nav.map((n) => (
             <NavLink
@@ -117,6 +139,9 @@ export function AppShell() {
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/85 px-4 backdrop-blur md:hidden">
         <Logo />
         <div className="flex items-center gap-1">
+          <Button size="icon-sm" variant="ghost" aria-label="Search" onClick={openSearch}>
+            <Search />
+          </Button>
           <Button asChild size="icon-sm" variant="ghost" aria-label="New event">
             <Link to="/events/new">
               <Plus />
